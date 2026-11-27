@@ -5,9 +5,3 @@ services:
     port: 3000
     portal:
       title: Personal site
-  storybook:
-    command: pnpm exec storybook dev --host 0.0.0.0 --port "$PORT" --no-open --ci
-    cwd: apps/storybook
-    port: 6006
-    portal:
-      title: Storybook
