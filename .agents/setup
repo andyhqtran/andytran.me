@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Prepares a fresh Amp orb: pinned Node/pnpm toolchain and workspace dependencies.
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+step() {
+  local name="$1"
+  shift
+  local start=$SECONDS
+  echo "==> $name"
+  "$@"
+  echo "<== $name ($((SECONDS - start))s)"
+}
+
+want_node="$(sed -nE 's/^node *= *"([^"]+)"/\1/p' mise.toml)"
+want_pnpm="$(sed -nE 's/^pnpm *= *"([^"]+)"/\1/p' mise.toml)"
+
+ensure_toolchain() {
+  local have_node have_pnpm
+  have_node="$(node --version 2>/dev/null | sed 's/^v//' || true)"
+  have_pnpm="$(pnpm --version 2>/dev/null || true)"
+  if [[ "$have_node" == "$want_node" && "$have_pnpm" == "$want_pnpm" ]]; then
+    echo "node $have_node and pnpm $have_pnpm already match mise.toml"
+    return
+  fi
+
+  echo "Installing node $want_node and pnpm $want_pnpm with mise (found node '${have_node}', pnpm '${have_pnpm}')"
+  if ! command -v mise >/dev/null 2>&1 && [[ ! -x "$HOME/.local/bin/mise" ]]; then
+    curl -fsSL https://mise.run | sh
+  fi
+  export PATH="$HOME/.local/bin:$PATH"
+  mise trust --yes mise.toml
+  mise install --yes
+  eval "$(mise env --shell bash)"
+
+  # Make the pinned tools reach Amp and supervised services, which start in login shells.
+  local marker="# andytran.me mise toolchain"
+  if ! grep -Fqx "$marker" "$HOME/.bash_profile" 2>/dev/null; then
+    cat >>"$HOME/.bash_profile" <<'EOF'
+
+# andytran.me mise toolchain
+if [[ -x "$HOME/.local/bin/mise" ]]; then
+  export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+fi
+EOF
+  fi
+}
+
+step "toolchain" ensure_toolchain
+step "pnpm install" pnpm install --frozen-lockfile --prefer-offline

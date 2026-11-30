@@ -51,3 +51,5 @@ dist
 
 # Storybook
 storybook-static
+# Amp orbs
+.amp/portals/*
