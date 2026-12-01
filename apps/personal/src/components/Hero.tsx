@@ -23,13 +23,13 @@ export const Hero = () => {
           Andy Tran
         </h1>
         <p className="text-slate-11 text-2xl">
-          Senior Front-end Engineer at{" "}
+          Engineer at{" "}
           <Link
             className="text-slate-12 hover:text-blue-9 tracking-tight underline"
-            href="https://air.inc"
+            href="https://navigate.ai"
             target="_blank"
           >
-            Air Labs
+            NavigateAI
           </Link>
           .
         </p>
